@@ -2,191 +2,243 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LWX | Bio-Logic Systems</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Project: Kernel-Upgrade v1.0</title>
     <style>
         :root {
-            --emerald: #00FF9F;
-            --deep-bg: #010a08;
-            --card-bg: rgba(0, 40, 30, 0.2);
+            --bg-dark: #050608;
+            --terminal-green: #00FF41; /* 经典黑客绿 */
+            --brand-blue: #00D1FF;
+            --text-gray: #707070;
+            --neon-shadow: 0 0 15px rgba(0, 255, 65, 0.4);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        ::-webkit-scrollbar { width: 5px; }
-        ::-webkit-scrollbar-thumb { background: var(--emerald); }
-
-        body {
-            background-color: var(--deep-bg);
-            color: #ecfdf5;
-            font-family: 'Inter', system-ui, sans-serif;
-            overflow-x: hidden;
+        body, html {
+            margin: 0; padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--terminal-green);
+            font-family: 'Courier New', Courier, monospace; /* 硬核等宽字体 */
+            overflow: hidden;
+            height: 100vh;
         }
 
-        #bg-canvas { position: fixed; top: 0; left: 0; z-index: 0; opacity: 0.5; pointer-events: none; }
-
-        /* --- 3D 旋转展示区 --- */
-        .banner-3d {
-            width: 100%; height: 500px;
-            display: flex; align-items: center; justify-content: center;
-            position: relative; z-index: 10;
-            mask-image: linear-gradient(to right, transparent, black 30%, black 70%, transparent);
-            -webkit-mask-image: linear-gradient(to right, transparent, black 30%, black 70%, transparent);
-        }
-        .slider-3d {
-            position: relative; width: 180px; height: 240px;
-            transform-style: preserve-3d;
-            transform: perspective(2000px) rotateX(-12deg);
-            animation: autoRun 40s linear infinite;
-        }
-        @keyframes autoRun {
-            from { transform: perspective(2000px) rotateX(-12deg) rotateY(0deg); }
-            to { transform: perspective(2000px) rotateX(-12deg) rotateY(360deg); }
-        }
-        .slider-3d .item {
-            position: absolute; inset: 0;
-            -webkit-box-reflect: below 15px linear-gradient(transparent, transparent, rgba(0, 255, 159, 0.2));
-            transform: rotateY(calc((var(--position) - 1) * (360 / var(--quantity)) * 1deg)) translateZ(450px);
-        }
-        .item img {
-            width: 100%; height: 100%; object-fit: cover;
-            border-radius: 10px; border: 1px solid rgba(0, 255, 159, 0.2);
-            filter: brightness(0.5) saturate(0.8);
-            transition: 0.5s;
-        }
-        .item:hover img { filter: brightness(1.2) saturate(1.1); border-color: var(--emerald); transform: scale(1.1); }
-
-        /* --- 文字与装饰 --- */
-        .neon-text { color: var(--emerald); text-shadow: 0 0 15px rgba(0, 255, 159, 0.7); }
-        .bio-card {
-            background: var(--card-bg); backdrop-filter: blur(15px);
-            border: 1px solid rgba(0, 255, 159, 0.1);
-            transition: 0.4s ease;
-        }
-        .bio-card:hover { border-color: var(--emerald); transform: translateY(-5px); }
-        
-        .cursor-glow {
-            position: fixed; width: 400px; height: 400px;
-            background: radial-gradient(circle, rgba(0, 255, 159, 0.05) 0%, transparent 70%);
-            border-radius: 50%; pointer-events: none; z-index: 1;
+        /* 扫描线背景效果 */
+        body::before {
+            content: " ";
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 3px 100%;
+            z-index: 10;
+            pointer-events: none;
         }
 
-        .tech-tag {
-            font-size: 10px; font-family: monospace;
-            padding: 4px 12px; border: 1px solid rgba(0, 255, 159, 0.2);
-            color: var(--emerald); opacity: 0.7;
+        #bgCanvas {
+            position: absolute;
+            top: 0; left: 0;
+            z-index: 1;
+            opacity: 0.3;
+        }
+
+        .container {
+            position: relative;
+            z-index: 20;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            height: 100vh;
+            align-items: center;
+            padding: 0 8%;
+        }
+
+        /* --- 左侧：Terminal 风格 --- */
+        .left-terminal {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .terminal-header {
+            font-size: 14px;
+            color: var(--text-gray);
+            border-bottom: 1px solid #1a1a1a;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .typewriter {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--terminal-green);
+            text-shadow: var(--neon-shadow);
+        }
+
+        /* 光标闪烁动画 */
+        .cursor {
+            display: inline-block;
+            width: 12px;
+            height: 40px;
+            background-color: var(--terminal-green);
+            margin-left: 5px;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .description {
+            color: var(--text-gray);
+            font-size: 16px;
+            line-height: 1.8;
+            max-width: 500px;
+        }
+
+        .btn-group {
+            display: flex; gap: 20px; margin-top: 30px;
+        }
+
+        .btn {
+            background: transparent;
+            border: 1px solid var(--terminal-green);
+            color: var(--terminal-green);
+            padding: 12px 24px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn:hover {
+            background: var(--terminal-green);
+            color: black;
+            box-shadow: var(--neon-glow);
+        }
+
+        /* --- 右侧：Cyber Dashboard --- */
+        .right-dashboard {
+            display: flex;
+            justify-content: center;
+        }
+
+        .glass-card {
+            background: rgba(0, 255, 65, 0.05);
+            border: 1px solid rgba(0, 255, 65, 0.2);
+            padding: 30px;
+            width: 100%;
+            border-radius: 4px; /* 硬核风格不宜太圆 */
+            backdrop-filter: blur(5px);
+        }
+
+        .stat-row {
+            margin-bottom: 20px;
+        }
+
+        .stat-label { font-size: 12px; color: var(--text-gray); }
+        .stat-value { font-size: 32px; color: #fff; margin: 5px 0; }
+        .chart-box {
+            height: 150px;
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            background: repeating-linear-gradient(90deg, #111, #111 2px, transparent 2px, transparent 20px);
+            padding: 10px;
+            border: 1px solid #1a1a1a;
+        }
+
+        .bar {
+            flex: 1;
+            background: rgba(0, 255, 65, 0.3);
+            border: 1px solid var(--terminal-green);
+            transition: height 1s ease-in-out;
+        }
+
+        .bar.active {
+            background: var(--terminal-green);
+            box-shadow: 0 0 20px var(--terminal-green);
         }
     </style>
 </head>
 <body>
 
-    <canvas id="bg-canvas"></canvas>
-    <div class="cursor-glow" id="mouseGlow"></div>
+<canvas id="bgCanvas"></canvas>
 
-    <nav class="p-8 flex justify-between items-center max-w-7xl mx-auto relative z-20">
-        <div class="text-3xl font-black tracking-tighter neon-text">LWX.SYS</div>
-        <div class="hidden md:flex gap-8 text-[10px] tracking-[0.4em] font-bold uppercase text-emerald-500/50">
-            <a href="#about" class="hover:text-emerald-300">Bio_Identify</a>
-            <a href="#work" class="hover:text-emerald-300">Specimens</a>
-            <a href="#" class="px-4 py-1 border border-emerald-500/30">LOG_CV.PDF</a>
+<div class="container">
+    <div class="left-terminal">
+        <div class="terminal-header">SSH: dev@evolution-server ~ kernel-upgrade --status</div>
+        <div class="typewriter">
+            $ sudo upgrade --me <span class="cursor"></span>
         </div>
-    </nav>
+        <p class="description">
+            > 正在初始化 2026 内核升级计划...<br>
+            > 目标：从 [NOOB] 进化到 [EXPERT]<br>
+            > 状态：系统就绪，等待指令输入。
+        </p>
+        <div class="btn-group">
+            <button class="btn">开始同步经验</button>
+            <button class="btn" style="border-color: var(--brand-blue); color: var(--brand-blue);">查看源码</button>
+        </div>
+    </div>
 
-    <main class="relative z-10 max-w-7xl mx-auto px-10 pt-12 pb-20">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-            <div>
-                <h2 class="text-emerald-500/30 font-mono text-xs mb-2 tracking-[0.6em]">OBJECT: LEE_WENXIN_01</h2>
-                <h1 class="text-7xl md:text-9xl font-black tracking-tighter leading-none mb-8">
-                    LEE <br> <span class="neon-text italic">WENXIN</span>
-                </h1>
-                <p class="text-emerald-100/40 max-w-md text-lg leading-relaxed border-l-4 border-emerald-500/30 pl-8 mb-8">
-                    我是 <span class="text-emerald-400">Lee Wenxin (LWX)</span>。一名对硬件与代码演化充满热忱的 IT 学习者。我像观察昆虫社会一样观察复杂的系统架构。
-                </p>
-                <div class="flex flex-wrap gap-2">
-                    <span class="tech-tag">C++_CORE</span>
-                    <span class="tech-tag">PYTHON_LOGIC</span>
-                    <span class="tech-tag">PCB_DESIGN</span>
-                    <span class="tech-tag">LINUX_SYS</span>
-                </div>
+    <div class="right-dashboard">
+        <div class="glass-card">
+            <div class="stat-row">
+                <div class="stat-label">CURRENT_LEVEL</div>
+                <div class="stat-value">LV. 01 [小白]</div>
             </div>
-            
-            <div class="banner-3d">
-                <div class="slider-3d" style="--quantity: 8">
-                    <div class="item" style="--position: 1"><img src="img1.jpg" alt=""></div>
-                    <div class="item" style="--position: 2"><img src="img2.jpg" alt=""></div>
-                    <div class="item" style="--position: 3"><img src="img3.jpg" alt=""></div>
-                    <div class="item" style="--position: 4"><img src="img4.jpg" alt=""></div>
-                    <div class="item" style="--position: 5"><img src="img5.jpg" alt=""></div>
-                    <div class="item" style="--position: 6"><img src="img6.jpg" alt=""></div>
-                    <div class="item" style="--position: 7"><img src="img7.jpg" alt=""></div>
-                    <div class="item" style="--position: 8"><img src="img8.jpg" alt=""></div>
-                </div>
+            <div class="stat-row">
+                <div class="stat-label">WEEKLY_COMMITS</div>
+                <div class="stat-value">42 <span style="font-size: 14px; color: var(--terminal-green);">+12%</span></div>
+            </div>
+            <div class="chart-box">
+                <div class="bar" style="height: 30%;"></div>
+                <div class="bar" style="height: 50%;"></div>
+                <div class="bar" style="height: 40%;"></div>
+                <div class="bar active" style="height: 90%;"></div>
+                <div class="bar" style="height: 60%;"></div>
             </div>
         </div>
-    </main>
+    </div>
+</div>
 
-    <section id="work" class="max-w-7xl mx-auto px-10 pb-40 relative z-20">
-        <h3 class="text-emerald-900 font-bold text-[12px] tracking-[0.8em] mb-12 uppercase border-b border-emerald-900 pb-4">Recent_Evolutions // 近期演化项目</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
-            <div class="bio-card p-12 rounded-2xl group">
-                <div class="flex justify-between items-start mb-8">
-                    <h4 class="text-3xl font-bold group-hover:neon-text transition-all">自动化数据集群</h4>
-                    <span class="font-mono text-[10px] text-emerald-600">STATUS: STABLE</span>
-                </div>
-                <div class="space-y-4 text-emerald-100/30 text-sm">
-                    <p><strong class="text-emerald-500/60 font-mono text-[10px]">CHALLENGE:</strong> 解决 IT 学习中重复繁琐的环境部署与数据抓取问题。</p>
-                    <p><strong class="text-emerald-500/60 font-mono text-[10px]">SOLUTION:</strong> 开发了一套基于 Python 的自动化脚本，模拟生物触觉反馈。 </p>
-                    <p><strong class="text-emerald-500/60 font-mono text-[10px]">RESULT:</strong> 部署效率提升 80%，让核心精力集中于硬件逻辑开发。</p>
-                </div>
-            </div>
+<script>
+    // 背景 Light Pillar 动画逻辑 (简化版，增强黑客感)
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let w, h;
 
-            <div class="bio-card p-12 rounded-2xl group">
-                <div class="flex justify-between items-start mb-8">
-                    <h4 class="text-3xl font-bold group-hover:neon-text transition-all">硬件感响应界面</h4>
-                    <span class="font-mono text-[10px] text-emerald-600">STATUS: ACTIVE</span>
-                </div>
-                <div class="space-y-4 text-emerald-100/30 text-sm">
-                    <p><strong class="text-emerald-500/60 font-mono text-[10px]">CHALLENGE:</strong> 寻找一种能体现硬件美感的 Web 交互方式。</p>
-                    <p><strong class="text-emerald-500/60 font-mono text-[10px]">SOLUTION:</strong> 使用纯原生 HTML/CSS/JS 构建了这套 3D 生物感展示系统。</p>
-                    <p><strong class="text-emerald-500/60 font-mono text-[10px]">RESULT:</strong> 零依赖，极轻量，展现了 LWX 对极致性能的追求。</p>
-                </div>
-            </div>
-        </div>
-    </section>
+    function init() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+    }
 
-    <footer class="text-center py-20 border-t border-emerald-500/5">
-        <p class="text-[9px] tracking-[0.8em] text-emerald-900 font-bold uppercase">LWX_SIGNAL_TERMINATED // 2024</p>
-    </footer>
+    window.onresize = init;
+    init();
 
-    <script>
-        // 粒子背景逻辑
-        const canvas = document.getElementById('bg-canvas');
-        const ctx = canvas.getContext('2d');
-        let p = [];
-        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-        class Part {
-            constructor() { this.x = Math.random()*canvas.width; this.y = Math.random()*canvas.height; this.vx = (Math.random()-0.5)*0.5; this.vy = (Math.random()-0.5)*0.5; }
-            draw() { 
-                ctx.fillStyle = 'rgba(0, 255, 159, 0.3)'; ctx.beginPath(); ctx.arc(this.x, this.y, 1, 0, Math.PI*2); ctx.fill(); 
-                this.x += this.vx; this.y += this.vy;
-                if(this.x<0||this.x>canvas.width) this.vx*=-1; if(this.y<0||this.y>canvas.height) this.vy*=-1;
-            }
-        }
-        function init() { resize(); for(let i=0;i<80;i++) p.push(new Part()); }
-        function loop() {
-            ctx.clearRect(0,0,canvas.width,canvas.height);
-            p.forEach((i, idx) => {
-                i.draw();
-                for(let j=idx+1;j<p.length;j++) {
-                    let d = Math.hypot(i.x-p[j].x, i.y-p[j].y);
-                    if(d<150) { ctx.strokeStyle=`rgba(0,255,159,${0.1*(1-d/150)})`; ctx.stroke(new Path2D(`M${i.x} ${i.y}L${p[j].x} ${p[j].y}`)); }
-                }
-            });
-            requestAnimationFrame(loop);
-        }
-        const glow = document.getElementById('mouseGlow');
-        document.addEventListener('mousemove', (e) => { glow.style.transform = `translate(${e.clientX-200}px, ${e.clientY-200}px)`; });
-        init(); loop();
-    </script>
+    const pillars = Array(30).fill().map(() => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        s: Math.random() * 2 + 0.5,
+        l: Math.random() * 300 + 100
+    }));
+
+    function draw() {
+        ctx.fillStyle = 'rgba(5, 6, 8, 0.2)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#00FF41';
+        
+        pillars.forEach(p => {
+            ctx.globalAlpha = 0.1;
+            ctx.fillRect(p.x, p.y, 1, p.l);
+            p.y -= p.s;
+            if (p.y + p.l < 0) p.y = h;
+        });
+        requestAnimationFrame(draw);
+    }
+    draw();
+</script>
+
 </body>
 </html>
